@@ -106,7 +106,7 @@ Time from starting a program with a file to the photo on screen, ms (median of f
 
 ¹ By default the wheel zooms; browsing with the wheel is a setting.
 
-**3D models:** drag turns, Shift or Ctrl + drag moves, the wheel zooms, 0 or a double click resets the view. D — ruler, W — wireframe, P — section, B — lay flat; ↑/↓ switch plates, G-code layers or move the section.
+**3D models:** Ctrl-click a part to centre the view on the selected point. Drag to orbit around it, Shift or Ctrl + drag to pan, scroll to zoom, and press 0 to reset the view. D — ruler, W — wireframe, P — section, B — lay flat; ↑/↓ switch plates, G-code layers or move the section.
 
 ## Tray and Space in Explorer
 

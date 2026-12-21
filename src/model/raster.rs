@@ -54,7 +54,8 @@ impl Orbit {
             [x[2], y[2], z[2], 0.0],
             [-dot(x, e), -dot(y, e), -dot(z, e), 1.0],
         ];
-        let near = (self.distance - radius * 1.5).max(self.distance * 0.002);
+        // A pivot on the far edge can put the opposite edge two radii closer.
+        let near = (self.distance - radius * 2.01).max(self.distance * 0.002);
         let far = self.distance + radius * 6.0 + 1.0;
         let ys = 1.0 / (FOV.to_radians() / 2.0).tan();
         let xs = ys / aspect.max(1e-6);
@@ -80,6 +81,16 @@ impl Orbit {
             x[2] * sx + y[2] * sy - z[2],
         ]);
         (self.eye(), d)
+    }
+
+    /// Centre the orbit on a surface hit, keeping its depth (apparent scale).
+    pub fn focus(&mut self, point: [f32; 3], radius: f32) {
+        let (_, _, back) = self.axes();
+        let delta = sub(self.eye(), point);
+        let depth = delta[0] * back[0] + delta[1] * back[1] + delta[2] * back[2];
+        let r = radius.max(1e-6);
+        self.distance = depth.clamp(r * 0.05, r * 50.0);
+        self.target = point;
     }
 
     /// Turns by screen pixels (drag): left/right around the vertical axis,
@@ -308,6 +319,25 @@ mod tests {
         assert!((clip[0] / clip[3]).abs() < 1e-4 && (clip[1] / clip[3]).abs() < 1e-4);
         let z = clip[2] / clip[3];
         assert!((0.0..1.0).contains(&z), "{z}");
+    }
+
+    #[test]
+    fn off_centre_hit_stays_centred_after_rotation() {
+        let m = cube();
+        let mut cam = Orbit::fit(&m);
+        let (o, d) = cam.ray((185., 90.), 300., 200.);
+        let (t, _) = crate::model::pick::ray_hit(&m, o, d, None).unwrap();
+        let hit = std::array::from_fn(|i| o[i] + d[i] * t);
+        let before = cam.view_proj(1.5, m.radius());
+        cam.focus(hit, m.radius());
+        cam.rotate(270., -100.);
+        let after = cam.view_proj(1.5, m.radius());
+        let clip = |matrix: [[f32; 4]; 4], j: usize| {
+            matrix[3][j] + (0..3).map(|i| hit[i] * matrix[i][j]).sum::<f32>()
+        };
+        assert!(clip(before, 0).abs() > 0.1);
+        assert!(clip(after, 0).abs() < 1e-4 && clip(after, 1).abs() < 1e-4);
+        assert!((clip(before, 3) - clip(after, 3)).abs() < 1e-4);
     }
 
     #[test]

@@ -513,7 +513,11 @@ impl App {
             title: (
                 l.title,
                 if self.about.is_some() {
-                    format!("{} ({})", settings_card::version_text(), std::env::consts::ARCH)
+                    format!(
+                        "{} ({})",
+                        settings_card::version_text(),
+                        std::env::consts::ARCH
+                    )
                 } else {
                     tr("Настройки").to_string()
                 },
@@ -603,7 +607,9 @@ impl App {
         self.about = None;
         self.hidden = true;
         // SAFETY: own window.
-        unsafe { let _ = ShowWindow(self.hwnd, SW_HIDE); }
+        unsafe {
+            let _ = ShowWindow(self.hwnd, SW_HIDE);
+        }
         Ok(())
     }
 

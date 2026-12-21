@@ -560,15 +560,14 @@ impl App {
         Ok(true)
     }
 
-    /// A click on the model with a tool on: a ruler point or the face to
-    /// lay down. `false` when no tool is on (the click does what it would).
-    pub(super) fn model_click(&mut self, p: (f64, f64)) -> Result<bool> {
+    /// Ctrl-click sets the orbit centre. Plain clicks go to the active tool.
+    pub(super) fn model_click(&mut self, p: (f64, f64), focus: bool) -> Result<bool> {
         let (w, h) = self.viewport();
         let key = cache::key(&self.current);
         let Some(m) = self
             .model
             .as_mut()
-            .filter(|m| m.key == key && m.tool.is_some())
+            .filter(|m| m.key == key && (focus || m.tool.is_some()))
         else {
             return Ok(false);
         };
@@ -576,13 +575,18 @@ impl App {
         let Some((t, tri)) = pick::ray_hit(&m.view, o, d, m.section) else {
             return Ok(true);
         };
+        let point = std::array::from_fn(|i| o[i] + d[i] * t);
+        if focus {
+            m.cam.focus(point, m.view.radius());
+            self.render()?;
+            return Ok(true);
+        }
         let text = match m.tool {
             Some(Tool::Measure) => {
                 if m.marks.len() >= 2 {
                     m.marks.clear();
                 }
-                m.marks
-                    .push([o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]);
+                m.marks.push(point);
                 match m.marks[..] {
                     [a, b] => ruler_text(a, b),
                     _ => tr("Щёлкните вторую точку").to_string(),

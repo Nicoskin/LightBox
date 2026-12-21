@@ -552,7 +552,7 @@ impl App {
     }
 
     fn on_click(&mut self, p: (f64, f64)) -> Result<()> {
-        if !self.over_panel(p) && self.model_click(p)? {
+        if !self.over_panel(p) && self.model_click(p, key_down(VK_CONTROL.0))? {
             return Ok(());
         }
         // Click on the free (dimmed) area → windowed mode.

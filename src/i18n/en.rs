@@ -177,6 +177,10 @@ pub(super) const EN: &[(&str, &str)] = &[
     ("Слой {} из {} · {} мм", "Layer {} of {} · {} mm"),
     ("Все столы ({})", "All plates ({})"),
     ("Каркас", "Wireframe"),
+    (
+        "Сбросить вид (0) · Ctrl + щелчок по модели задаёт центр вращения",
+        "Reset view (0) · Ctrl-click the model to set the orbit centre",
+    ),
     ("Каркас скрыт", "Wireframe hidden"),
     (
         "Линейка: щёлкните две точки на модели",

@@ -75,6 +75,9 @@ impl App {
             Hot::Button(a) => match a {
                 Action::ZoomOut => tr("Уменьшить (−)"),
                 Action::ZoomIn => tr("Увеличить (+)"),
+                Action::ToggleZoom if self.model_mode() => {
+                    tr("Сбросить вид (0) · Ctrl + щелчок по модели задаёт центр вращения")
+                }
                 Action::ToggleZoom => tr("Вписать ↔ 100 % (щелчок; клавиши 0, 1, Z)"),
                 Action::Prev => tr("Предыдущее фото (←)"),
                 Action::Next => tr("Следующее фото (→)"),
